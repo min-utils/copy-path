@@ -17,11 +17,11 @@ pub enum FileGroup {
 }
 
 impl FileGroup {
-    pub fn extensions(self) -> &'static [&'static str] {
+    pub const fn extensions(self) -> &'static [&'static str] {
         match self {
-            FileGroup::Subtitles => &["srt", "vtt", "ass", "ssa", "sub"],
-            FileGroup::Images => &["jpg", "jpeg", "png", "webp", "gif", "bmp", "tiff", "svg"],
-            FileGroup::Text => &["txt", "md", "log"],
+            Self::Subtitles => &["srt", "vtt", "ass", "ssa", "sub"],
+            Self::Images => &["jpg", "jpeg", "png", "webp", "gif", "bmp", "tiff", "svg"],
+            Self::Text => &["txt", "md", "log"],
         }
     }
 }
@@ -36,6 +36,7 @@ pub enum Command {
 }
 
 #[derive(Debug, Parser)]
+#[allow(clippy::struct_excessive_bools)]
 #[command(
     name = "copy-path",
     version,

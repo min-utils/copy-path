@@ -18,11 +18,10 @@ pub fn build_content_blocks(
         .map(|entry| match path_mode {
             ContentPathMode::None => entry.file_content.clone(),
             ContentPathMode::OnlyName => {
-                let name = entry
-                    .resolved_path
-                    .file_name()
-                    .map(|n| n.to_string_lossy().into_owned())
-                    .unwrap_or_else(|| entry.resolved_path.to_string_lossy().into_owned());
+                let name = entry.resolved_path.file_name().map_or_else(
+                    || entry.resolved_path.to_string_lossy().into_owned(),
+                    |n| n.to_string_lossy().into_owned(),
+                );
                 format!("{name}\n\n{}", entry.file_content)
             }
             ContentPathMode::Relative => {

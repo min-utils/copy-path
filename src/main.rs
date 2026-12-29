@@ -65,12 +65,9 @@ fn run(cli: Cli) -> Result<()> {
             continue;
         }
 
-        let resolved = match fs::canonicalize(path) {
-            Ok(p) => p,
-            Err(_) => {
-                eprintln!("✗ Failed to resolve: {file}");
-                continue;
-            }
+        let Ok(resolved) = fs::canonicalize(path) else {
+            eprintln!("✗ Failed to resolve: {file}");
+            continue;
         };
 
         if cli.content {
@@ -94,8 +91,7 @@ fn run(cli: Cli) -> Result<()> {
         let rendered_target = if cli.name_only {
             resolved
                 .file_name()
-                .map(Path::new)
-                .unwrap_or(resolved.as_path())
+                .map_or(resolved.as_path(), Path::new)
         } else {
             resolved.as_path()
         };
@@ -121,18 +117,8 @@ fn run(cli: Cli) -> Result<()> {
 
         let clipboard_content =
             build_content_blocks(&content_entries, cli.content_path_mode, &cwd);
-
-        if cli.dry_run {
-            println!("{clipboard_content}");
-            return Ok(());
-        }
-
-        copy_to_clipboard(&clipboard_content)?;
-        println!(
-            "\nCopied content of {} file(s) to clipboard",
-            content_entries.len()
-        );
-        return Ok(());
+        let summary = format!("Copied content of {} file(s) to clipboard", content_entries.len());
+        return write_output(&clipboard_content, cli.dry_run, &summary);
     }
 
     if existing_paths.is_empty() {
@@ -141,14 +127,18 @@ fn run(cli: Cli) -> Result<()> {
     }
 
     let clipboard_content = existing_paths.join(&separator);
+    let summary = format!("Copied {} path(s) to clipboard", existing_paths.len());
+    write_output(&clipboard_content, cli.dry_run, &summary)
+}
 
-    if cli.dry_run {
-        println!("{clipboard_content}");
+fn write_output(content: &str, dry_run: bool, summary: &str) -> Result<()> {
+    if dry_run {
+        println!("{content}");
         return Ok(());
     }
 
-    copy_to_clipboard(&clipboard_content)?;
-    println!("\nCopied {} path(s) to clipboard", existing_paths.len());
+    copy_to_clipboard(content)?;
+    println!("\n{summary}");
     Ok(())
 }
 

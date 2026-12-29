@@ -29,10 +29,8 @@ pub fn quote_path(path: &str) -> String {
 pub fn escape_shell_path(path: &str) -> String {
     let mut escaped = String::with_capacity(path.len());
     for ch in path.chars() {
-        if ch.is_whitespace() || ch == '\\' || SHELL_UNSAFE_CHARS.contains(&ch) {
-            if ch != '~' {
-                escaped.push('\\');
-            }
+        if (ch.is_whitespace() || ch == '\\' || SHELL_UNSAFE_CHARS.contains(&ch)) && ch != '~' {
+            escaped.push('\\');
         }
         escaped.push(ch);
     }
@@ -86,10 +84,10 @@ pub fn format_display_path(
     home_relative: bool,
     home_dir: Option<&Path>,
 ) -> String {
-    if home_relative {
-        if let Some(home) = home_dir {
-            return format_home_relative_path(path, home);
-        }
+    if home_relative
+        && let Some(home) = home_dir
+    {
+        return format_home_relative_path(path, home);
     }
 
     let raw = path.to_string_lossy();
@@ -102,7 +100,7 @@ pub fn format_display_path(
 
 pub fn decode_separator_value(value: &str) -> Result<String> {
     let mut out = String::with_capacity(value.len());
-    let mut chars = value.chars().peekable();
+    let mut chars = value.chars();
 
     while let Some(ch) = chars.next() {
         if ch == '\\' {
@@ -110,12 +108,11 @@ pub fn decode_separator_value(value: &str) -> Result<String> {
                 Some('n') => out.push('\n'),
                 Some('t') => out.push('\t'),
                 Some('r') => out.push('\r'),
-                Some('\\') => out.push('\\'),
+                Some('\\') | None => out.push('\\'),
                 Some(other) => {
                     out.push('\\');
                     out.push(other);
                 }
-                None => out.push('\\'),
             }
         } else {
             out.push(ch);

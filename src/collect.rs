@@ -64,8 +64,7 @@ pub fn collect_selector_files(
             let matches_ext = path
                 .extension()
                 .and_then(|ext| ext.to_str())
-                .map(|ext| extensions.contains(ext.to_ascii_lowercase().as_str()))
-                .unwrap_or(false);
+                .is_some_and(|ext| extensions.contains(ext.to_ascii_lowercase().as_str()));
             if !matches_ext {
                 continue;
             }
@@ -99,15 +98,15 @@ pub fn collect_git_untracked_files(dir: &Path) -> Vec<String> {
 
     let mut files = Vec::new();
     for item in iter.flatten() {
-        if let gix::status::index_worktree::Item::DirectoryContents { entry, .. } = item {
-            if entry.status == gix::dir::entry::Status::Untracked {
-                let rel = entry.rela_path.to_string();
-                let resolved = match &workdir {
-                    Some(root) => root.join(&rel).to_string_lossy().into_owned(),
-                    None => rel,
-                };
-                files.push(resolved);
-            }
+        if let gix::status::index_worktree::Item::DirectoryContents { entry, .. } = item
+            && entry.status == gix::dir::entry::Status::Untracked
+        {
+            let rel = entry.rela_path.to_string();
+            let resolved = match &workdir {
+                Some(root) => root.join(&rel).to_string_lossy().into_owned(),
+                None => rel,
+            };
+            files.push(resolved);
         }
     }
 
@@ -121,7 +120,7 @@ pub fn apply_random_selection(mut files: Vec<String>, random_count: Option<u64>)
     };
 
     files.shuffle(&mut rand::rng());
-    files.truncate(count as usize);
+    files.truncate(usize::try_from(count).unwrap_or(usize::MAX));
     files
 }
 
