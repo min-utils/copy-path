@@ -1,4 +1,4 @@
-# copy-path
+# cpath
 
 A fast, pure-Rust CLI tool to copy file paths or file contents to the clipboard.
 
@@ -24,13 +24,13 @@ Or build the release binary directly:
 
 ```bash
 cargo build --release
-# Binary is at target/release/copy-path
+# Binary is at target/release/cpath
 ```
 
 ## Usage
 
 ```text
-copy-path [OPTIONS] [FILES]... [COMMAND]
+cpath [OPTIONS] [FILES]... [COMMAND]
 ```
 
 ### Options
@@ -67,72 +67,72 @@ copy-path [OPTIONS] [FILES]... [COMMAND]
 Copy specific file paths separated by spaces:
 
 ```bash
-copy-path src/main.rs Cargo.toml
+cpath src/main.rs Cargo.toml
 ```
 
 Copy paths separated by newlines:
 
 ```bash
-copy-path --separator '\n' src/main.rs src/cli.rs
+cpath --separator '\n' src/main.rs src/cli.rs
 ```
 
 Copy paths relative to `$HOME`:
 
 ```bash
-copy-path --home-relative Cargo.toml
+cpath --home-relative Cargo.toml
 ```
 
 Copy basenames only, always quoted:
 
 ```bash
-copy-path --name-only --quote src/main.rs src/cli.rs
+cpath --name-only --quote src/main.rs src/cli.rs
 ```
 
 Copy all non-ignored files recursively:
 
 ```bash
-copy-path --all --recursive
+cpath --all --recursive
 ```
 
 Copy all image and subtitle files in the current directory:
 
 ```bash
-copy-path -t images -t subtitles
+cpath -t images -t subtitles
 ```
 
 Copy untracked Git files and preview without touching the clipboard:
 
 ```bash
-copy-path --git-untracked --dry-run
+cpath --git-untracked --dry-run
 ```
 
 Copy file contents with relative path headers:
 
 ```bash
-copy-path --content --content-path-mode relative src/main.rs src/cli.rs
+cpath --content --content-path-mode relative src/main.rs src/cli.rs
 ```
 
 Read file paths from `stdin` (when no files or selectors are provided):
 
 ```bash
-fd -e rs | copy-path --separator '\n'
+fd -e rs | cpath --separator '\n'
 ```
 
 Randomly pick 3 text files recursively:
 
 ```bash
-copy-path -t text --recursive --random 3
+cpath -t text --recursive --random 3
 ```
 
 ## Shell Completions
 
 ```bash
 # Bash
-copy-path completions bash > ~/.local/share/bash-completion/completions/copy-path
+cpath completions bash > ~/.local/share/bash-completion/completions/cpath
 
 # Zsh
-copy-path completions zsh > ~/.zfunc/_copy-path
+cpath completions zsh > ~/.zfunc/_cpath
 
 # Fish
-copy-path completions fish > ~/.config/fish/completions/copy-path.fish
+cpath completions fish > ~/.config/fish/completions/cpath.fish
 ```

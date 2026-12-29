@@ -38,7 +38,7 @@ pub enum Command {
 #[derive(Debug, Parser)]
 #[allow(clippy::struct_excessive_bools)]
 #[command(
-    name = "copy-path",
+    name = "cpath",
     version,
     about = "Copy file paths or file contents to clipboard (pure Rust)"
 )]
