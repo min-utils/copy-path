@@ -43,18 +43,18 @@ jobs:
 
       - name: Generate shell completions
         run: |
-          BIN="target/${{ matrix.target }}/release/copy-path"
+          BIN="target/${{ matrix.target }}/release/cpath"
           mkdir -p completions
-          "$BIN" completions bash > completions/copy-path.bash
-          "$BIN" completions zsh > completions/_copy-path
-          "$BIN" completions fish > completions/copy-path.fish
+          "$BIN" completions bash > completions/cpath.bash
+          "$BIN" completions zsh > completions/_cpath
+          "$BIN" completions fish > completions/cpath.fish
 
       - name: Package release archive
         run: |
           TAG="${GITHUB_REF_NAME}"
-          PKG="copy-path-${TAG}-${{ matrix.target }}"
+          PKG="cpath-${TAG}-${{ matrix.target }}"
           mkdir -p "dist/${PKG}"
-          cp "target/${{ matrix.target }}/release/copy-path" "dist/${PKG}/"
+          cp "target/${{ matrix.target }}/release/cpath" "dist/${PKG}/"
           cp -r completions "dist/${PKG}/"
           tar -C dist -czf "dist/${PKG}.tar.gz" "${PKG}"
           (cd dist && sha256sum "${PKG}.tar.gz" > "${PKG}.tar.gz.sha256")
