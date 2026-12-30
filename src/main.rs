@@ -143,6 +143,18 @@ fn write_output(content: &str, dry_run: bool, summary: &str) -> Result<()> {
 }
 
 fn main() {
+    #[cfg(target_os = "linux")]
+    if std::env::args_os()
+        .nth(1)
+        .is_some_and(|arg| arg == clipboard::DAEMON_ARG)
+    {
+        if let Err(err) = clipboard::serve_clipboard_from_stdin() {
+            eprintln!("{err:#}");
+            process::exit(1);
+        }
+        return;
+    }
+
     let cli = Cli::parse();
     if let Err(err) = run(cli) {
         eprintln!("{err:#}");
